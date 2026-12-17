@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cerca Concorsi Lazio</title>
+<meta name="theme-color" content="#1f4e79">
+<style>
+  :root {
+    --bg: #f4f6f9; --card: #fff; --txt: #1b2430; --muted: #5d6b7c; --line: #dde3ea;
+    --acc: #1f4e79; --acc-soft: #e3edf7; --ok: #1d7a46; --ok-soft: #e1f3e8;
+    --warn: #9a6400; --warn-soft: #fbf0d9; --bad: #a33a2b; --bad-soft: #f8e4e0;
+    --chip: #eef1f5; --r: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11161d; --card: #1a212b; --txt: #e6ebf1; --muted: #9aa7b6; --line: #2b3542;
+      --acc: #7fb3e6; --acc-soft: #1e3247; --ok: #6fd39b; --ok-soft: #173327;
+      --warn: #e8b85a; --warn-soft: #3a2f17; --bad: #f08c7c; --bad-soft: #3d201b; --chip: #232c38;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--txt); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--acc); color: #fff; padding: 12px 16px 10px; }
+  @media (prefers-color-scheme: dark) { header { background: #16304a; } }
+  header h1 { margin: 0; font-size: 19px; }
+  header .sub { font-size: 12.5px; opacity: .85; margin-top: 2px; }
+  main { max-width: 860px; margin: 0 auto; padding: 12px; }
+  .search { width: 100%; padding: 11px 14px; font-size: 16px; border-radius: var(--r); border: 1px solid var(--line); background: var(--card); color: var(--txt); }
+  .hint { font-size: 12.5px; color: var(--muted); margin: 5px 4px 0; }
+  details.filtri { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); margin: 10px 0; }
+  details.filtri > summary { cursor: pointer; padding: 11px 14px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; }
+  details.filtri > summary::-webkit-details-marker { display: none; }
+  details.filtri > summary::after { content: "▾"; color: var(--muted); }
+  details.filtri[open] > summary::after { content: "▴"; }
+  .fbody { padding: 0 14px 12px; }
+  .grp { margin: 12px 0 4px; }
+  .grp > label, .grp > .lbl { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line); background: var(--chip); color: var(--txt); border-radius: 999px; padding: 6px 12px; font-size: 14px; cursor: pointer; user-select: none; }
+  .chip[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: #fff; }
+  @media (prefers-color-scheme: dark) { .chip[aria-pressed="true"] { color: #0e1a26; } }
+  .chip .n { opacity: .7; font-size: 12px; margin-left: 3px; }
+  .chip.tit { background: var(--acc); border-color: var(--acc); color: #fff; padding-right: 8px; }
+  @media (prefers-color-scheme: dark) { .chip.tit { color: #0e1a26; } }
+  .chip.tit .x { margin-left: 6px; font-weight: 700; opacity: .8; }
+  .chip.add { border-style: dashed; background: transparent; color: var(--acc); }
+  select, input.small { width: 100%; padding: 9px 10px; font-size: 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--txt); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .addrow { display: flex; gap: 8px; margin-top: 8px; }
+  .addrow input { flex: 1; }
+  .btn { border: 1px solid var(--acc); background: var(--acc); color: #fff; border-radius: 10px; padding: 9px 14px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  @media (prefers-color-scheme: dark) { .btn { color: #0e1a26; } }
+  .btn.sec { background: transparent; color: var(--acc); }
+  .chk, .grp > label.chk { display: flex; align-items: center; gap: 8px; font-size: 14.5px; margin-top: 8px;
+    text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--txt); }
+  .msg { font-size: 13px; color: var(--bad); margin: 6px 2px 0; min-height: 0; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 6px 2px 10px; font-size: 13.5px; color: var(--muted); flex-wrap: wrap; }
+  .bar button.link { background: none; border: none; color: var(--acc); font-size: 13.5px; cursor: pointer; padding: 0; }
+  .notif { background: var(--acc-soft); border-radius: 10px; padding: 10px 12px; margin-top: 12px; font-size: 13.5px; }
+  .notif .btn { width: 100%; margin-top: 8px; display: block; text-align: center; text-decoration: none; }
+  .notif .att { color: var(--muted); margin-top: 6px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; margin-bottom: 10px; }
+  .card h2 { font-size: 15.5px; margin: 0 0 4px; line-height: 1.35; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 5px; margin: 9px 0 6px; }
+  .b { font-size: 12.5px; padding: 3px 8px; border-radius: 6px; background: var(--chip); white-space: nowrap; }
+  .b.p { background: var(--acc-soft); color: var(--acc); font-weight: 600; }
+  .b.ok { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+  .b.warn { background: var(--warn-soft); color: var(--warn); }
+  .b.bad { background: var(--bad-soft); color: var(--bad); }
+  .b.dub { border: 1px dashed currentColor; }
+  .scad { font-weight: 600; }
+  .scad.urg { color: var(--bad); }
+  .links { display: flex; gap: 14px; margin-top: 6px; font-size: 14px; flex-wrap: wrap; align-items: center; }
+  .links a { color: var(--acc); text-decoration: none; font-weight: 600; }
+  details.why { margin-top: 6px; font-size: 13px; color: var(--muted); }
+  details.why summary { cursor: pointer; color: var(--acc); }
+  details.why p { margin: 6px 0; }
+  details.why b { color: var(--txt); }
+  .empty, .err { text-align: center; color: var(--muted); padding: 30px 10px; }
+  .err { color: var(--bad); }
+  .more { display: block; width: 100%; padding: 11px; border-radius: var(--r); border: 1px solid var(--line); background: var(--card); color: var(--acc); font-size: 15px; font-weight: 600; cursor: pointer; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 18px 10px 30px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cerca Concorsi Lazio</h1>
+  <div class="sub" id="stato">Caricamento…</div>
+</header>
+<main>
+  <input class="search" id="q" type="search" placeholder="Cerca: informatico, Comune di Latina, L-9…" autocomplete="off">
+  <div class="hint">Scrivi una classe (es. <b>L-9</b>) per vedere solo i bandi che la citano.</div>
+
+  <details class="filtri" id="pannello" open>
+    <summary><span>Filtri <span id="nfiltri" class="meta"></span></span></summary>
+    <div class="fbody">
+
+      <div class="grp"><span class="lbl">I tuoi titoli di studio</span>
+        <div class="chips" id="titoli"></div>
+        <div class="addrow">
+          <input class="small" type="text" id="nuovotit" list="elenco-titoli" placeholder="Aggiungi: L-9, ingegneria, diploma…" autocomplete="off" enterkeyhint="done">
+          <button class="btn" id="addtit" type="button">Aggiungi</button>
+        </div>
+        <datalist id="elenco-titoli"></datalist>
+        <div class="chips" id="rapidi" style="margin-top:8px"></div>
+        <div class="msg" id="msgtit"></div>
+        <label class="chk"><input type="checkbox" id="verificare"> Mostra anche i bandi da verificare</label>
+        <div class="hint">Valgono per i <b>concorsi</b>: con almeno un titolo vedi solo quelli a cui puoi accedere con uno di essi.</div>
+      </div>
+
+      <div class="grp"><span class="lbl">Le mie idoneità in graduatoria</span>
+        <div class="chips" id="idoneita"></div>
+        <div class="row2" style="margin-top:8px">
+          <select id="idliv"><option value="F">Funzionario</option><option value="A">Assistente</option><option value="I">Istruttore</option><option value="O">Operatore</option><option value="D">Dirigente</option></select>
+          <select id="idarea"></select>
+        </div>
+        <select id="idfonte" style="margin-top:8px"><option value="">Idoneo in una graduatoria di concorso</option><option value="A">Iscritto in un elenco idonei ASMEL</option></select>
+        <div class="row2" style="margin-top:8px">
+          <select id="idcomp"><option value="">Comparto della graduatoria: non indicato</option><option value="L">Funzioni Locali (Comuni, Regioni…)</option><option value="C">Funzioni Centrali (Ministeri, Agenzie, INPS…)</option><option value="S">Sanità</option><option value="U">Istruzione e ricerca</option></select>
+          <input class="small" type="url" id="idlink" placeholder="Link al bando (facoltativo)" autocomplete="off">
+        </div>
+        <button class="btn" id="addid" type="button" style="width:100%;margin-top:8px">Aggiungi idoneità</button>
+        <div class="hint">Valgono per le <b>manifestazioni d'interesse</b> (utilizzo di idonei in graduatorie di altri enti) e per gli <b>interpelli</b> sugli elenchi di idonei (es. ASMEL): lì contano solo regione e idoneità nel profilo richiesto, non titolo di studio, prove o contratto. Assistente (Funzioni Centrali) e Istruttore (Funzioni Locali) sono considerati livelli equivalenti.</div>
+      </div>
+
+      <div class="grp"><span class="lbl">Regioni</span>
+        <div class="chips" id="regioni"></div>
+        <select id="addreg" style="margin-top:8px"></select>
+      </div>
+
+      <div class="grp"><span class="lbl">Province del Lazio</span>
+        <div class="chips" id="f-province"></div>
+        <label class="chk"><input type="checkbox" id="senzaprov"> Includi i bandi senza provincia (tutto il Lazio, nazionali, più sedi)</label>
+        <div class="hint">Nessuna provincia scelta = tutte. Una provincia vale se è una delle sedi del bando.</div>
+      </div>
+
+      <div class="grp"><span class="lbl">Tipo di avviso</span><div class="chips" id="f-tipi"></div></div>
+
+      <div class="grp"><span class="lbl">Prove <span style="text-transform:none;font-weight:400">(solo concorsi)</span></span><div class="chips" id="f-prove"></div></div>
+      <label class="chk"><input type="checkbox" id="nopres"> Escludi bandi con preselettiva</label>
+
+      <div class="grp"><span class="lbl">Contratto <span style="text-transform:none;font-weight:400">(solo concorsi)</span></span><div class="chips" id="f-contratto"></div></div>
+
+      <div class="row2">
+        <div class="grp"><label for="ordina">Ordina per</label>
+          <select id="ordina">
+            <option value="scadenza">Scadenza più vicina</option>
+            <option value="recenti">Pubblicati di recente</option>
+            <option value="posti">Più posti</option>
+          </select></div>
+        <div class="grp"><label for="scadmin">Scadenza</label>
+          <select id="scadmin">
+            <option value="0">Tutti gli aperti</option>
+            <option value="3">Almeno 3 giorni</option>
+            <option value="7">Almeno 7 giorni</option>
+            <option value="14">Almeno 14 giorni</option>
+          </select></div>
+      </div>
+
+      <div class="notif" id="notif"></div>
+      <div class="bar" style="margin:10px 2px 0"><span></span><button class="link" id="reset" type="button">Azzera filtri</button></div>
+    </div>
+  </details>
+
+  <div class="bar"><span id="conteggio"></span></div>
+  <div id="lista"></div>
+</main>
+<footer>
+  Dati dal <a href="https://www.inpa.gov.it" target="_blank" rel="noopener">Portale inPA</a>, letti in automatico.
+  Prove, contratto e titoli sono ricavati dal testo del bando: verifica sempre sul bando ufficiale.
+</footer>
+
+<script>
+"use strict";
+// ======================= tabelle (le stesse di filtri.py) =======================
+const ETICHETTE = {
+  prove: { solo_scritto: "Solo scritto", scritto_orale: "Scritto + orale", solo_orale: "Solo orale / colloquio",
+           titoli: "Solo titoli", titoli_colloquio: "Titoli + colloquio", non_rilevato: "Da verificare" },
+  contratto: { indeterminato: "Indeterminato", determinato: "Determinato", entrambi: "Ind. e det.", non_rilevato: "Da verificare" },
+  livello: { nessuno: "Scuola dell'obbligo", diploma: "Diploma", triennale: "Laurea triennale", magistrale: "Laurea magistrale" },
+  diplomi: { informatica: "informatico", elettronica: "elettronico", meccanica: "meccanico", geometra: "geometra/CAT",
+             ragioneria: "ragioneria/AFM", agraria: "agrario", chimica: "chimico", socio_sanitario: "socio-sanitario", turismo: "turistico" }
+};
+const CODICI_PROVE = { solo_scritto: "S", scritto_orale: "O", solo_orale: "C", titoli: "T", titoli_colloquio: "K", non_rilevato: "N" };
+const CODICI_CONTR = { indeterminato: "I", determinato: "D", non_rilevato: "N" };
+const REGIONI = { "Abruzzo": "AB", "Basilicata": "BA", "Calabria": "CL", "Campania": "CM", "Emilia-Romagna": "ER",
+  "Friuli-Venezia Giulia": "FV", "Lazio": "LZ", "Liguria": "LI", "Lombardia": "LO", "Marche": "MA", "Molise": "MO",
+  "Piemonte": "PI", "Puglia": "PU", "Sardegna": "SA", "Sicilia": "SI", "Toscana": "TO", "Trentino-Alto Adige": "TA",
+  "Umbria": "UM", "Valle d'Aosta": "VA", "Veneto": "VE" };
+const DIPLOMI = {
+  "DIP": [null, "Diploma (qualsiasi)"], "DIP-INF": ["informatica", "Diploma informatico (perito)"],
+  "DIP-ELE": ["elettronica", "Diploma elettronico/elettrotecnico"], "DIP-MEC": ["meccanica", "Diploma meccanico"],
+  "DIP-GEO": ["geometra", "Diploma geometra/CAT"], "DIP-RAG": ["ragioneria", "Diploma ragioneria/AFM"],
+  "DIP-AGR": ["agraria", "Diploma agrario"], "DIP-CHI": ["chimica", "Diploma chimico/biotecnologico"],
+  "DIP-SOC": ["socio_sanitario", "Diploma socio-sanitario"], "DIP-TUR": ["turismo", "Diploma turistico/alberghiero"]
+};
+const CLASSI = {
+  "L-1": "Beni culturali", "L-2": "Biotecnologie", "L-3": "Arti, musica, spettacolo e moda", "L-4": "Disegno industriale",
+  "L-5": "Filosofia", "L-6": "Geografia", "L-7": "Ingegneria civile e ambientale", "L-8": "Ingegneria dell'informazione",
+  "L-9": "Ingegneria industriale", "L-10": "Lettere", "L-11": "Lingue e culture moderne", "L-12": "Mediazione linguistica",
+  "L-13": "Scienze biologiche", "L-14": "Scienze dei servizi giuridici", "L-15": "Scienze del turismo",
+  "L-16": "Scienze dell'amministrazione e dell'organizzazione", "L-17": "Scienze dell'architettura",
+  "L-18": "Economia e gestione aziendale", "L-19": "Scienze dell'educazione e della formazione", "L-20": "Scienze della comunicazione",
+  "L-21": "Pianificazione territoriale e urbanistica", "L-22": "Scienze motorie e sportive", "L-23": "Scienze e tecniche dell'edilizia",
+  "L-24": "Scienze e tecniche psicologiche", "L-25": "Scienze agrarie e forestali", "L-26": "Scienze agro-alimentari",
+  "L-27": "Scienze e tecnologie chimiche", "L-28": "Scienze della navigazione", "L-29": "Scienze farmaceutiche",
+  "L-30": "Scienze e tecnologie fisiche", "L-31": "Scienze e tecnologie informatiche", "L-32": "Scienze per l'ambiente e la natura",
+  "L-33": "Scienze economiche", "L-34": "Scienze geologiche", "L-35": "Scienze matematiche",
+  "L-36": "Scienze politiche e relazioni internazionali", "L-37": "Scienze sociali per la cooperazione", "L-38": "Scienze zootecniche",
+  "L-39": "Servizio sociale", "L-40": "Sociologia", "L-41": "Statistica", "L-42": "Storia", "L-43": "Conservazione e restauro dei beni culturali",
+  "L-SNT1": "Professioni sanitarie infermieristiche", "L-SNT2": "Professioni sanitarie della riabilitazione",
+  "L-SNT3": "Professioni sanitarie tecniche", "L-SNT4": "Professioni sanitarie della prevenzione",
+  "LM-4": "Architettura e ingegneria edile", "LM-6": "Biologia", "LM-13": "Farmacia", "LM-14": "Filologia moderna",
+  "LM-16": "Finanza", "LM-17": "Fisica", "LM-18": "Informatica", "LM-20": "Ingegneria aerospaziale",
+  "LM-21": "Ingegneria biomedica", "LM-22": "Ingegneria chimica", "LM-23": "Ingegneria civile", "LM-24": "Ingegneria dei sistemi edilizi",
+  "LM-25": "Ingegneria dell'automazione", "LM-26": "Ingegneria della sicurezza", "LM-27": "Ingegneria delle telecomunicazioni",
+  "LM-28": "Ingegneria elettrica", "LM-29": "Ingegneria elettronica", "LM-30": "Ingegneria energetica e nucleare",
+  "LM-31": "Ingegneria gestionale", "LM-32": "Ingegneria informatica", "LM-33": "Ingegneria meccanica",
+  "LM-35": "Ingegneria per l'ambiente e il territorio", "LM-40": "Matematica", "LM-41": "Medicina e chirurgia",
+  "LM-48": "Pianificazione territoriale", "LM-51": "Psicologia", "LM-52": "Relazioni internazionali", "LM-54": "Scienze chimiche",
+  "LM-56": "Scienze dell'economia", "LM-57": "Scienze dell'educazione degli adulti", "LM-59": "Comunicazione pubblica e d'impresa",
+  "LM-62": "Scienze della politica", "LM-63": "Scienze delle pubbliche amministrazioni", "LM-66": "Sicurezza informatica",
+  "LM-69": "Scienze agrarie", "LM-74": "Scienze geologiche", "LM-75": "Scienze per l'ambiente e il territorio",
+  "LM-77": "Scienze economico-aziendali", "LM-82": "Scienze statistiche", "LM-83": "Scienze statistiche attuariali e finanziarie",
+  "LM-85": "Scienze pedagogiche", "LM-87": "Servizio sociale e politiche sociali", "LM-88": "Sociologia",
+  "LM-89": "Storia dell'arte", "LM-90": "Studi europei", "LM-91": "Tecniche e metodi per la società dell'informazione",
+  "LMG-01": "Giurisprudenza"
+};
+const AREA_CLASSE = {
+  "L-31": "informatica", "LM-18": "informatica", "LM-66": "informatica", "LM-91": "informatica",
+  "L-7": "ingegneria", "L-8": "ingegneria", "L-9": "ingegneria", "L-23": "ingegneria", "L-28": "ingegneria",
+  "LM-20": "ingegneria", "LM-21": "ingegneria", "LM-22": "ingegneria", "LM-23": "ingegneria", "LM-24": "ingegneria",
+  "LM-25": "ingegneria", "LM-26": "ingegneria", "LM-27": "ingegneria", "LM-28": "ingegneria", "LM-29": "ingegneria",
+  "LM-30": "ingegneria", "LM-31": "ingegneria", "LM-32": "ingegneria", "LM-33": "ingegneria", "LM-35": "ingegneria",
+  "LMG-01": "giurisprudenza", "L-14": "giurisprudenza",
+  "L-18": "economia", "L-33": "economia", "L-41": "economia", "LM-16": "economia", "LM-56": "economia",
+  "LM-77": "economia", "LM-82": "economia", "LM-83": "economia",
+  "L-16": "scienze_politiche", "L-20": "scienze_politiche", "L-36": "scienze_politiche", "L-37": "scienze_politiche",
+  "L-40": "scienze_politiche", "LM-52": "scienze_politiche", "LM-59": "scienze_politiche", "LM-62": "scienze_politiche",
+  "LM-63": "scienze_politiche", "LM-88": "scienze_politiche", "LM-90": "scienze_politiche",
+  "L-24": "psicologia", "LM-51": "psicologia", "L-39": "servizio_sociale", "LM-87": "servizio_sociale",
+  "L-19": "educazione", "LM-57": "educazione", "LM-85": "educazione",
+  "L-17": "architettura", "L-21": "architettura", "LM-4": "architettura", "LM-48": "architettura",
+  "L-1": "umanistica", "L-3": "umanistica", "L-5": "umanistica", "L-6": "umanistica", "L-10": "umanistica",
+  "L-11": "umanistica", "L-12": "umanistica", "L-15": "umanistica", "L-42": "umanistica", "L-43": "umanistica",
+  "LM-14": "umanistica", "LM-89": "umanistica",
+  "L-2": "scienze", "L-13": "sanita", "L-25": "scienze", "L-26": "scienze", "L-27": "scienze", "L-29": "sanita",
+  "L-30": "scienze", "L-32": "scienze", "L-34": "scienze", "L-35": "scienze", "L-38": "scienze",
+  "LM-6": "sanita", "LM-13": "sanita", "LM-17": "scienze", "LM-40": "scienze", "LM-54": "scienze",
+  "LM-69": "scienze", "LM-74": "scienze", "LM-75": "scienze", "LM-41": "sanita"
+};
+const LAUREA_DIPLOMA = { informatica: ["informatica"], ingegneria: ["informatica", "elettronica", "meccanica", "geometra"],
+  architettura: ["geometra"], economia: ["ragioneria"], scienze: ["agraria", "chimica"],
+  servizio_sociale: ["socio_sanitario"], sanita: ["socio_sanitario", "chimica"] };
+const LIV = { nessuno: 0, diploma: 1, triennale: 2, magistrale: 3 };
+// ---- avvisi per idonei in graduatorie di altri enti (riconosciuti dal titolo; stessa logica in filtri.py)
+const RE_GRAD = /idone[io]|interpell|elenc\w*\s+(?:degli\s+|di\s+)?idonei|albo\s+(?:degli\s+)?idonei|\basmel|utilizz\w*\s+(?:di\s+)?(?:idonei\s+)?(?:delle\s+|di\s+)?graduatori|scorriment\w*\s+(?:di\s+|delle\s+)?graduatori|graduatori\w*\s+(?:\S+\s+){0,6}(?:da|di)\s+altr[ie]\s+(?:enti|amministrazioni|pp\.?\s*aa)/;
+const LIV_PROF = [["D", /dirigent/], ["F", /funzionari|direttiv|specialist|assistent[ei]\s+social|\bcat(?:egoria)?\.?\s*d\b|area\s+(?:dei\s+)?funzionari/],
+  ["A", /assistent[ei](?!\s+social)|area\s+(?:degli\s+)?assistenti/],
+  ["I", /\bistr(?:\.|uttor)|\bcat(?:egoria)?\.?\s*c\b|area\s+(?:degli\s+)?istruttori|agent[ei]\s+di\s+polizia/],
+  ["O", /operator|esecutor|collaborator|\bcat(?:egoria)?\.?\s*b\b|area\s+(?:degli\s+)?operatori/]];
+const AREE_PROF = { INF: ["informatico", /informatic|sistemi\s+informativ|\bict\b|digital|programmator|analista/],
+  CON: ["contabile", /contabil|finanziar|ragioner|economic|tribut/], AMM: ["amministrativo", /amministrativ/],
+  TEC: ["tecnico", /tecnic|geometr|ingegner|architett|lavori\s+pubblici/], VIG: ["vigilanza", /vigilanza|polizia\s+locale|agent[ei]\s+di\s+p/],
+  SOC: ["sociale/educativo", /social|educator|pedagog/], CUL: ["culturale/biblioteca", /bibliotec|cultural|archivist|museal/],
+  COM: ["comunicazione", /comunicazion|giornalist|ufficio\s+stampa/] };
+const NOMI_LIV = { D: "Dirigente", F: "Funzionario", A: "Assistente", I: "Istruttore", O: "Operatore" };
+const LIV_EQ = { A: "I" };   // Assistenti (Funzioni Centrali) = Istruttori (Funzioni Locali)
+const COMPARTI = { L: "Funzioni Locali", C: "Funzioni Centrali", S: "Sanità", U: "Istruzione e ricerca" };
+const RE_COMPARTO = /(?:enti|amministrazioni|pubbliche\s+amministrazioni)[^.;]{0,50}?(?:che\s+applican\w*|del(?:lo\s+stesso|\s+medesimo)?\s+comparto|appartenent\w*\s+al(?:lo\s+stesso)?\s+comparto|soggett\w*\s+al)[^.;]{0,40}?(funzioni\s+locali|enti\s+locali|regioni\s+e\s+(?:delle\s+)?autonomie\s+locali|funzioni\s+centrali|sanit[aà]|istruzione\s+e\s+(?:della\s+)?ricerca)/;
+const TIPI = { C: "Concorsi", G: "Manifestazioni d'interesse (idonei)", I: "Interpelli (elenchi idonei)", M: "Mobilità", A: "Altri (avviamenti, categorie protette…)" };
+function compartoDaTesto(t) {
+  const m = String(t).toLowerCase().match(RE_COMPARTO);
+  if (!m) return "";
+  const x = m[1];
+  return x.includes("local") ? "L" : x.includes("centrali") ? "C" : x.startsWith("sanit") ? "S" : "U";
+}
+const RE_MOBILITA = /(?:avviso|bando|procedura)\s+(?:pubblico\s+)?(?:di|per)\s+(?:la\s+)?mobilit|mobilit[aà]\s+(?:volontaria|esterna|tra\s+enti|ex\s+art)/;
+const RE_CONCORSO = /\bconcors|per\s+(?:soli\s+)?esami|per\s+titoli\s+ed\s+esami|selezione\s+pubblica/;
+// province del Lazio (stessa tabella in filtri.py): confronto esatto con le sedi di inPA
+const PROVINCE = { "Roma": "RM", "Latina": "LT", "Frosinone": "FR", "Viterbo": "VT", "Rieti": "RI" };
+function provinceDi(b) {
+  const s = b.sedi.map(x => String(x).trim().toLowerCase());
+  return Object.keys(PROVINCE).filter(p => s.includes(p.toLowerCase()));
+}
+function inProvince(b, prov, senza) {
+  const pb = provinceDi(b);
+  return pb.length ? pb.some(p => prov.includes(p)) : !!senza;
+}
+// un bando vale per una regione se una qualunque delle sue sedi e' in quella regione (concorsi con piu' sedi)
+function inRegioni(b, regs) {
+  const t = (b.sedi.join(" | ") + " | " + (b.regione || "")).toLowerCase();
+  return regs.some(r => t.includes(String(r).toLowerCase()));
+}
+const RE_AVVIAMENTO = /avviament\w*\s+(?:numerico\s+)?a\s+selezion|collocamento\s+mirato|categorie\s+protette|riservat\w*\s+(?:esclusivamente\s+)?(?:ai\s+|alle\s+)?(?:soggetti\s+|persone\s+)?(?:disabil|con\s+disabilit|iscritti\s+(?:nelle\s+|alle\s+)?liste)|art\.?\s*16\s+(?:della\s+)?l(?:egge|\.)?\s*n?\.?\s*56\s*\/\s*(?:19)?87/;
+function testoAvviso(b) { return (b.titolo + " . " + b.profilo + " . " + (b.descrizione || "").slice(0, 800)).toLowerCase(); }
+function tipo(b) {
+  if (RE_AVVIAMENTO.test(testoAvviso(b))) return "A";      // avviamenti / categorie protette: mai concorsi aperti
+  const x = (b.analisi && b.analisi.ai) || {};
+  if (TIPI[x.tipo]) return x.tipo;
+  const g = graduatoria(b);
+  if (g) return g.elenco ? "I" : "G";
+  const cat = (b.categoria || "").toLowerCase(), t = testoAvviso(b);
+  if (cat.includes("mobilit") || RE_MOBILITA.test(t)) return "M";
+  if (RE_AVVIAMENTO.test(t)) return "A";
+  if (!cat || cat.includes("concors") || RE_CONCORSO.test(t)) return "C";
+  return "A";
+}
+function graduatoria(b) {
+  const x = (b.analisi && b.analisi.ai) || {};
+  if (x.tipo) {                              // letto da Gemini: vale la sua classificazione
+    if (x.tipo !== "G" && x.tipo !== "I") return null;
+    const aree = x.area ? [x.area] : [];
+    const nome = x.profilo || ((NOMI_LIV[x.liv] || "Profilo") + " " + aree.map(a => AREE_PROF[a][0]).join("/")).trim();
+    const elenco = x.elenco || (x.tipo === "I" ? "ALTRO" : "");
+    return { liv: x.liv || "", aree, nome, comparto: elenco === "ASMEL" ? "L" : (x.comparto || ""), elenco };
+  }
+  const t = testoAvviso(b);
+  if (!RE_GRAD.test(t)) return null;
+  const liv = (LIV_PROF.find(([, r]) => r.test(t)) || [""])[0];
+  const aree = Object.keys(AREE_PROF).filter(k => AREE_PROF[k][1].test(t));
+  const nome = ((NOMI_LIV[liv] || "Profilo") + " " + aree.map(a => AREE_PROF[a][0]).join("/")).trim();
+  let comparto = (b.analisi && b.analisi.comparto) || compartoDaTesto(t);
+  // elenchi di idonei: ASMEL (Comuni associati) o altri elenchi/interpelli non specificati
+  const elenco = /\basmel/.test(t) ? "ASMEL" : /interpell|elenc\w*\s+(?:degli\s+|di\s+)?idonei|albo\s+(?:degli\s+)?idonei/.test(t) ? "ALTRO" : "";
+  if (elenco === "ASMEL") comparto = "L";
+  return { liv, aree, nome, comparto, elenco };
+}
+function etichettaAvviso(g) {
+  if (g.elenco === "ASMEL") return "Interpello elenco ASMEL · " + g.nome;
+  if (g.elenco === "ALTRO") return "Interpello/elenco idonei · " + g.nome;
+  return "Idonei in graduatoria · " + g.nome + (g.comparto ? ` (${COMPARTI[g.comparto]})` : "");
+}
+// codice idoneità: livello(1) + area(3) + comparto(1, facoltativo), es. AINFC
+// codice: livello(1) + area(3) + comparto(1: L/C/S/U, X = non indicato) + fonte(1, facoltativa: A = elenco ASMEL)
+function nomeIdoneita(c) {
+  const comp = COMPARTI[c.slice(4, 5)];
+  const base = ((NOMI_LIV[c[0]] || "") + " " + (AREE_PROF[c.slice(1, 4)] || [c.slice(1, 4)])[0]).trim();
+  if (c.slice(5, 6) === "A") return base + " (elenco ASMEL)";
+  return base + (comp ? ` (${comp})` : "");
+}
+function compatIdoneita(g, idon) {
+  let best = ["no", ""];
+  for (const c of idon) {
+    const liv = LIV_EQ[c[0]] || c[0], area = c.slice(1, 4), comp = c.slice(4, 5).replace("X", "");
+    const asmel = c.slice(5, 6) === "A";
+    if ((g.elenco === "ASMEL") !== asmel) continue;   // interpello ASMEL: vale solo l'iscrizione all'elenco ASMEL, e viceversa
+    const gliv = LIV_EQ[g.liv] || g.liv;
+    const stessaArea = g.aree.includes(area), stessoLiv = gliv === liv;
+    let k = (stessaArea && stessoLiv) ? "si" : ((stessaArea && !g.liv) || (stessoLiv && !g.aree.length) || (stessaArea && g.liv && !stessoLiv)) ? "forse" : "no";
+    if (k !== "no" && g.comparto) {          // l'avviso accetta solo graduatorie di un comparto
+      if (!comp) k = "forse";
+      else if (comp !== g.comparto) k = "no";
+    }
+    if (k === "si" && g.elenco === "ALTRO") k = "forse";   // interpello su un elenco non riconosciuto
+    if (RANGO[k] > RANGO[best[0]]) best = [k, c];
+  }
+  return best;
+}
+// esito complessivo per un bando: [esito, testo del badge] oppure null se non ci sono filtri sui requisiti
+function valuta(b) {
+  const g = graduatoria(b);
+  if (g) {
+    if (!F.idoneita.length) return ["?", "Serve idoneità: " + g.nome + (g.elenco === "ASMEL" ? " (elenco ASMEL)" : g.comparto ? ` (${COMPARTI[g.comparto]})` : "")];
+    const [k, c] = compatIdoneita(g, F.idoneita);
+    const req = g.elenco === "ASMEL" ? g.nome + " (elenco ASMEL)" : g.nome + (g.comparto ? ` (${COMPARTI[g.comparto]})` : "");
+    return [k, k === "si" ? "✓ idoneo " + nomeIdoneita(c) : k === "forse" ? "Da verificare: idoneità " + req : "Serve idoneità: " + req];
+  }
+  if (!F.titoli.length) return null;
+  let [k, tit] = compatMigliore(b, F.titoli);
+  const req = b.analisi ? LIV[b.analisi.titolo.livello] : undefined;
+  if (k === "si" && req !== undefined && req <= 1) {
+    // il bando chiede solo il diploma: se tra i tuoi titoli c'e' un diploma valido mostro quello
+    const dip = F.titoli.find(c => DIPLOMI[c] && compatibile(b, c) === "si");
+    if (dip) tit = dip;
+    else return [k, req === 0 ? `✓ Nessun titolo specifico (hai ${brevetitolo(tit)})` : `✓ Basta il diploma (hai ${brevetitolo(tit)})`];
+  }
+  return [k, k === "si" ? "✓ " + brevetitolo(tit) : k === "forse" ? "Da verificare: " + brevetitolo(tit) : k === "?" ? "Titolo da verificare" : "Non per i tuoi titoli"];
+}
+const RANGO = { si: 3, forse: 2, "?": 1, no: 0 };
+const PASSO = 60;
+const RAPIDI = ["DIP-INF", "DIP", "L-31", "L-8", "L-9"];
+
+// ======================= utilità =======================
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem("cc_" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("cc_" + k, JSON.stringify(v)); } catch {} }
+};
+const RE_CLASSE = /^(LMG|LM|LS|L)[-/]?(SNT)?(\d{1,2})$/;
+
+function normTitolo(s) {
+  const u = String(s || "").trim().toUpperCase().replace(/\s+/g, "");
+  if (DIPLOMI[u]) return u;
+  const m = u.match(RE_CLASSE);
+  if (!m) return null;
+  if (m[1] === "LMG") return "LMG-01";
+  return m[1] + "-" + (m[2] ? "SNT" : "") + parseInt(m[3], 10);
+}
+// accetta un codice (L-9, l9, LM18) oppure parte del nome ("ingegneria industriale", "diploma informatico")
+function cercaTitolo(testo) {
+  const t = String(testo || "").trim();
+  if (!t) return { err: "" };
+  const cod = normTitolo(t.split(/\s|–|—/)[0]);
+  if (cod) return { cod };
+  const q = t.toLowerCase();
+  const tutti = Object.entries(DIPLOMI).map(([k, v]) => [k, v[1]]).concat(Object.entries(CLASSI));
+  const esatto = tutti.find(([, n]) => n.toLowerCase() === q);
+  if (esatto) return { cod: esatto[0] };
+  const trovati = tutti.filter(([k, n]) => (k + " " + n).toLowerCase().includes(q));
+  if (trovati.length === 1) return { cod: trovati[0][0] };
+  if (!trovati.length) return { err: `Nessun titolo trovato per «${t}». Prova con la classe, es. L-9.` };
+  return { err: `Più titoli per «${t}»: ${trovati.slice(0, 5).map(([k, n]) => k + " " + n).join(", ")}${trovati.length > 5 ? "…" : ""} — scrivi meglio o scegli dall'elenco.` };
+}
+function etichettaTitolo(c) { return DIPLOMI[c] ? DIPLOMI[c][1] : c + (CLASSI[c] ? " " + CLASSI[c] : ""); }
+function brevetitolo(c) { return DIPLOMI[c] ? DIPLOMI[c][1] : c; }
+function livelloTitolo(c) {
+  if (DIPLOMI[c]) return 1;
+  if (/^L-/.test(c)) return 2;
+  if (/^(LM|LS|LMG)-/.test(c)) return 3;
+  return null;
+}
+
+// ======================= compatibilità (come filtri.py) =======================
+function compatibile(b, tit) {
+  const a = b.analisi;
+  if (!a || !tit) return "?";
+  const t = a.titolo, req = LIV[t.livello];
+  const dipl = t.diplomi || [];
+  const dipOk = !dipl.length || (t.diploma_qualsiasi ?? true);
+  if (DIPLOMI[tit]) {
+    if (req === undefined) return "?";
+    if (req >= 2) return "no";
+    const area = DIPLOMI[tit][0];
+    if (dipOk || (area && dipl.includes(area))) return "si";
+    return area ? "no" : "forse";
+  }
+  const mio = livelloTitolo(tit), area = AREA_CLASSE[tit];
+  if (req !== undefined && mio !== null && mio < req) return "no";
+  if (req !== undefined && req <= 1) {
+    if (dipOk || dipl.some(d => (LAUREA_DIPLOMA[area] || []).includes(d))) return "si";
+    return "forse";
+  }
+  if (t.classi.includes(tit) || t.qualsiasi_laurea) return "si";
+  if (area && (t.aree.includes(area) || t.classi.some(c => AREA_CLASSE[c] === area))) return "forse";
+  if (t.classi.length || t.aree.length) return "no";
+  return "?";
+}
+function compatMigliore(b, titoli) {
+  let best = ["no", ""];
+  for (const tit of titoli) {
+    const k = compatibile(b, tit);
+    if (RANGO[k] > RANGO[best[0]]) best = [k, tit];
+  }
+  return best;
+}
+
+// ======================= stato =======================
+const DEFAULT = { q: "", regioni: ["Lazio"], province: [], senzaprov: true, tipi: [], prove: [], contratto: [], nopres: false,
+                  titoli: [], verificare: true, idoneita: [], idlink: {}, ordina: "scadenza", scadmin: 0 };
+let F = Object.assign({}, DEFAULT, ls.get("filtri", {}));
+if (!Array.isArray(F.titoli)) F.titoli = [];
+if (!Array.isArray(F.province)) F.province = [];
+if (!Array.isArray(F.idoneita)) F.idoneita = [];
+if (!Array.isArray(F.tipi)) F.tipi = F.grad === false ? ["C", "M", "A"] : [];
+if (!F.idlink || typeof F.idlink !== "object") F.idlink = {};
+delete F.grad; delete F.categoria;
+if (!Array.isArray(F.regioni)) F.regioni = F.regione ? [F.regione] : [];   // vecchia versione: una sola regione
+delete F.regione;
+if (F.mialaurea) {    // vecchia versione della pagina: un solo titolo
+  const c = normTitolo(F.mialaurea);
+  if (c && !F.titoli.includes(c)) F.titoli = [c];
+  delete F.mialaurea; delete F.compat;
+}
+let DATI = [], NOTIF = null, mostrati = PASSO;
+
+function giorniA(scad) {
+  if (!scad) return null;
+  const d = new Date(scad.length <= 10 ? scad + "T23:59:00" : scad);
+  return isNaN(d) ? null : (d - Date.now()) / 86400000;
+}
+function fmtData(s) {
+  if (!s) return "";
+  const d = new Date(s.length <= 10 ? s + "T12:00:00" : s);
+  return isNaN(d) ? s : d.toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" });
+}
+
+// la ricerca separa le classi (L-9) dalle parole normali
+function analizzaRicerca(q) {
+  const classi = [], parole = [];
+  for (const w of String(q || "").toLowerCase().split(/\s+/).filter(Boolean)) {
+    const c = normTitolo(w);
+    if (c && !DIPLOMI[c]) classi.push(c); else parole.push(w);
+  }
+  return { classi, parole };
+}
+
+function passa(b, ignora) {
+  const a = b.analisi;
+  const g = giorniA(b.scadenza);
+  if (g !== null && g < Number(F.scadmin || 0)) return false;
+  if (F.regioni.length && ignora !== "regione" && !inRegioni(b, F.regioni)) return false;
+  if (F.province.length && ignora !== "provincia" && !inProvince(b, F.province, F.senzaprov)) return false;
+  if (F.tipi.length && ignora !== "tipi" && !F.tipi.includes(tipo(b))) return false;
+  const gr = graduatoria(b);
+  // prove, preselettiva e contratto valgono solo per i concorsi (e gli altri avvisi), non per le manifestazioni d'interesse
+  if (!gr) {
+    if (F.prove.length && ignora !== "prove" && !F.prove.includes(a ? a.prove.prove : "non_rilevato")) return false;
+    if (F.nopres && a && a.prove.preselettiva) return false;
+    if (F.contratto.length && ignora !== "contratto") {
+      const v = a ? a.contratto.contratto : "non_rilevato";
+      if (!(F.contratto.includes(v) || (v === "entrambi" && F.contratto.some(x => x === "indeterminato" || x === "determinato")))) return false;
+    }
+  }
+  if (gr || F.titoli.length) {
+    const [k] = valuta(b);
+    if (k === "no" || (!F.verificare && k !== "si")) return false;
+  }
+  if (F.q) {
+    const { classi, parole } = analizzaRicerca(F.q);
+    if (classi.length && !(a && classi.some(c => a.titolo.classi.includes(c)))) return false;
+    const hay = (b.titolo + " " + b.profilo + " " + (b.descrizione || "") + " " + b.ente + " " + b.sedi.join(" ") + " " + (b.settori || []).join(" ")).toLowerCase();
+    if (!parole.every(w => hay.includes(w))) return false;
+  }
+  return true;
+}
+
+function conta(campo, chiave) {
+  const n = {};
+  for (const b of DATI) {
+    if (!passa(b, campo)) continue;
+    const k = chiave(b);
+    n[k] = (n[k] || 0) + 1;
+  }
+  return n;
+}
+
+// ======================= disegno =======================
+function chips(el, campo, opzioni, conteggi) {
+  el.innerHTML = opzioni.map(([k, lab]) =>
+    `<button type="button" class="chip" data-k="${esc(k)}" aria-pressed="${F[campo].includes(k)}">${esc(lab)}<span class="n">${conteggi[k] || 0}</span></button>`
+  ).join("");
+  el.onclick = e => {
+    const c = e.target.closest(".chip"); if (!c) return;
+    const k = c.dataset.k, arr = F[campo];
+    F[campo] = arr.includes(k) ? arr.filter(x => x !== k) : arr.concat(k);
+    salva(); disegna();
+  };
+}
+function valoriDi(chiave) {
+  return [...new Set(DATI.map(chiave).filter(Boolean))].sort((a, b) => a.localeCompare(b, "it"));
+}
+function selectOpzioni(el, campo, conteggi, tuttiLabel) {
+  const chiavi = valoriDi(b => b[campo]);
+  if (F[campo] && !chiavi.includes(F[campo])) chiavi.unshift(F[campo]);
+  el.innerHTML = `<option value="">${esc(tuttiLabel)}</option>` +
+    chiavi.map(k => `<option value="${esc(k)}"${k === F[campo] ? " selected" : ""}>${esc(k)} (${conteggi[k] || 0})</option>`).join("");
+}
+function disegnaIdoneita() {
+  $("idoneita").innerHTML = F.idoneita.length
+    ? F.idoneita.map(c => `<span style="display:inline-flex;align-items:center;gap:4px"><button type="button" class="chip tit" data-k="${esc(c)}" title="Rimuovi">${esc(nomeIdoneita(c))}<span class="x">✕</span></button>${F.idlink[c] ? `<a href="${esc(F.idlink[c])}" target="_blank" rel="noopener" title="Bando di idoneità" style="text-decoration:none">🔗</a>` : ""}</span>`).join("")
+    : `<span class="meta">Nessuna: gli avvisi per idonei restano «da verificare».</span>`;
+}
+function disegnaTitoli() {
+  $("titoli").innerHTML = F.titoli.length
+    ? F.titoli.map(c => `<button type="button" class="chip tit" data-k="${esc(c)}" title="Rimuovi">${esc(etichettaTitolo(c))}<span class="x">✕</span></button>`).join("")
+    : `<span class="meta">Nessun titolo: vedi tutti i bandi.</span>`;
+  const rap = RAPIDI.filter(c => !F.titoli.includes(c));
+  $("rapidi").innerHTML = rap.map(c => `<button type="button" class="chip add" data-k="${c}">+ ${esc(brevetitolo(c))}</button>`).join("");
+}
+function aggiungiTitolo(testo) {
+  const r = cercaTitolo(testo);
+  $("msgtit").textContent = r.err || "";
+  if (!r.cod) return;
+  if (!F.titoli.includes(r.cod)) F.titoli = F.titoli.concat(r.cod);
+  $("nuovotit").value = "";
+  salva(); disegna();
+}
+
+// ======================= analisi con Claude =======================
+function promptClaude(b) {
+  const tit = F.titoli.map(etichettaTitolo).join("; ") || "non indicati";
+  const idon = F.idoneita.map(nomeIdoneita).join("; ") || "nessuna";
+  const descr = (b.descrizione || "").slice(0, 500);
+  return [
+    "Analizza per me questo avviso pubblico italiano. Leggi la scheda e il PDF del bando dai link.",
+    `Titolo: ${b.titolo}`,
+    `Ente: ${b.ente}${b.sedi.length ? " (" + b.sedi.join(", ") + ")" : ""}`,
+    `Scheda inPA: ${b.url}`,
+    b.pdf ? `PDF del bando: ${b.pdf}` : "",
+    descr ? `Descrizione: ${descr}` : "",
+    b.scadenza ? `Scadenza: ${fmtData(b.scadenza)}` : "",
+    "",
+    `Il mio profilo — titoli di studio: ${tit}. Idoneità in graduatorie/elenchi: ${idon}.`,
+    "",
+    "Rispondi in italiano, conciso, con questi punti:",
+    "1) Tipo di procedura (concorso, utilizzo graduatorie, interpello su elenco idonei, mobilità…).",
+    "2) Requisiti di accesso (titolo di studio, idoneità, altro) e se io li possiedo.",
+    "3) Prove d'esame ed eventuale preselettiva.",
+    "4) Contratto (tempo indeterminato/determinato, pieno/parziale) e profilo/area.",
+    "5) Come e entro quando candidarsi, documenti e costi.",
+    "6) Punti di attenzione o clausole particolari.",
+    "Per ogni punto cita la frase del bando su cui ti basi; se un'informazione non c'è, dillo."
+  ].filter(x => x !== "").join("\n");
+}
+function linkClaude(b) {
+  let p = promptClaude(b);
+  if (p.length > 3500) p = p.slice(0, 3500);
+  return "https://claude.ai/new?q=" + encodeURIComponent(p);
+}
+
+function badge(cls, txt, dubbio) { return `<span class="b ${cls}${dubbio ? " dub" : ""}">${esc(txt)}${dubbio ? " ?" : ""}</span>`; }
+
+function scheda(b) {
+  const a = b.analisi, g = giorniA(b.scadenza);
+  let bad = "", why = "";
+  if (a) {
+    const p = a.prove, c = a.contratto, t = a.titolo;
+    const gr = graduatoria(b);
+    if (gr) bad += badge("p", etichettaAvviso(gr));
+    bad += badge("p", p.prove === "non_rilevato" ? "Prove da verificare" : (ETICHETTE.prove[p.prove] || p.prove), p.conf === "bassa" && p.prove !== "non_rilevato");
+    if (p.preselettiva) bad += badge("warn", p.preselettiva_eventuale ? "Preselettiva eventuale" : "Preselettiva");
+    if (p.pratica) bad += badge("", "Prova pratica");
+    bad += badge("", c.contratto === "non_rilevato" ? "Contratto da verificare" : (ETICHETTE.contratto[c.contratto] || c.contratto), c.conf === "bassa" && c.contratto !== "non_rilevato");
+    if (c.part_time) bad += badge("", "Part-time");
+    if (!gr && t.livello in ETICHETTE.livello) {
+      const dip = t.livello === "diploma" && (t.diplomi || []).length && !t.diploma_qualsiasi
+        ? " " + t.diplomi.map(d => ETICHETTE.diplomi[d] || d).join("/") : "";
+      bad += badge("", ETICHETTE.livello[t.livello] + dip);
+    }
+    if (!gr && t.classi.length) bad += badge("", t.classi.slice(0, 6).join(" · ") + (t.classi.length > 6 ? " …" : ""));
+    if (t.qualsiasi_laurea) bad += badge("", "Qualsiasi laurea");
+    const v = valuta(b);
+    if (v) bad += badge(v[0] === "si" ? "ok" : v[0] === "no" ? "bad" : "warn", v[1]);
+    const righe = [];
+    if (p.perche) righe.push(`<p><b>Prove:</b> ${esc(p.perche)}</p>`);
+    if (c.perche) righe.push(`<p><b>Contratto:</b> ${esc(c.perche)}</p>`);
+    if (t.perche) righe.push(`<p><b>Titolo:</b> ${esc(t.perche)}</p>`);
+    if (t.aree.length) righe.push(`<p><b>Aree di laurea citate:</b> ${esc(t.aree.join(", ").replace(/_/g, " "))}</p>`);
+    if (a.ai) {
+      if (a.ai.perche) righe.unshift(`<p><b>Tipo di avviso:</b> ${esc(a.ai.perche)}</p>`);
+      righe.push(`<p>🤖 Etichette lette da Gemini${a.ai.elenco_nome ? " · elenco: " + esc(a.ai.elenco_nome) : ""}.</p>`);
+    }
+    if (!a.pdf_letto) righe.push(`<p>Il PDF del bando non è stato letto (assente o scansionato): dati parziali.</p>`);
+    if (righe.length) why = `<details class="why"><summary>Perché queste etichette</summary>${righe.join("")}</details>`;
+  } else {
+    const gr = graduatoria(b);
+    if (gr) bad += badge("p", etichettaAvviso(gr));
+    bad += badge("warn", "Analisi in corso");
+  }
+  const sc = g === null ? "" : `<span class="scad${g < 7 ? " urg" : ""}">Scade ${fmtData(b.scadenza)}${g >= 0 && g < 30 ? ` (${Math.max(0, Math.floor(g))} gg)` : ""}</span>`;
+  const sede = b.sedi.slice(1).join(", ") || b.regione;
+  const norm = x => (x || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const descr = b.descrizione && !norm(b.descrizione).includes(norm(b.titolo).slice(0, 60)) && !norm(b.titolo).includes(norm(b.descrizione).slice(0, 60))
+    ? `<details class="why"><summary>Descrizione</summary><p>${esc(b.descrizione)}</p></details>` : "";
+  return `<article class="card">
+    <h2>${esc(b.titolo || b.profilo)}</h2>
+    <div class="meta">${esc(b.ente)}${sede ? " · " + esc(sede) : ""}${b.posti ? " · " + b.posti + (b.posti === 1 ? " posto" : " posti") : ""}${b.categoria ? " · " + esc(b.categoria) : ""}</div>
+    ${descr}
+    <div class="badges">${bad}</div>
+    <div class="links">${sc}<a href="${esc(b.url)}" target="_blank" rel="noopener">Apri su inPA</a>${b.pdf ? `<a href="${esc(b.pdf)}" target="_blank" rel="noopener">Bando PDF</a>` : ""}<a class="ai" data-id="${esc(b.id)}" href="${esc(linkClaude(b))}" target="_blank" rel="noopener">🤖 Analizza con Claude</a></div>
+    ${why}
+  </article>`;
+}
+
+function ordina(arr) {
+  const k = F.ordina;
+  return arr.sort((x, y) =>
+    k === "recenti" ? (y.pubblicato || "").localeCompare(x.pubblicato || "") :
+    k === "posti" ? (y.posti || 0) - (x.posti || 0) :
+    (x.scadenza || "9999").localeCompare(y.scadenza || "9999"));
+}
+
+// ======================= notifiche =======================
+function codiceFiltri() {
+  const p = [];
+  const rc = F.regioni.map(r => REGIONI[r]).filter(Boolean);
+  if (rc.length) p.push("R" + rc.join(""));
+  if (F.province.length) { p.push("O" + F.province.map(x => PROVINCE[x]).join("")); if (!F.senzaprov) p.push("Z"); }
+  if (F.prove.length) p.push("P" + F.prove.map(x => CODICI_PROVE[x]).join(""));
+  if (F.contratto.length) p.push("C" + F.contratto.map(x => CODICI_CONTR[x]).join(""));
+  if (F.titoli.length) p.push("T" + F.titoli.map(c => DIPLOMI[c] ? (c === "DIP" ? "D" : "D" + c.slice(4)) : c.replace(/-/g, "")).join("-"));
+  if (F.idoneita.length) p.push("I" + F.idoneita.join("-"));
+  if (F.tipi.length) p.push("Y" + F.tipi.join(""));
+  if (!F.verificare) p.push("VS");
+  if (F.nopres) p.push("X");
+  return p.join("_");
+}
+function descriviFiltri() {
+  const p = [F.regioni.join("/") || "Tutte le regioni"];
+  if (F.province.length) p.push("prov. " + F.province.join("/") + (F.senzaprov ? " (+ senza provincia)" : ""));
+  if (F.prove.length) p.push(F.prove.map(x => ETICHETTE.prove[x]).join("/"));
+  if (F.contratto.length) p.push(F.contratto.map(x => ETICHETTE.contratto[x]).join("/"));
+  if (F.titoli.length) p.push(F.titoli.map(brevetitolo).join(", ") + (F.verificare ? " (anche da verificare)" : " (solo certi)"));
+  if (F.idoneita.length) p.push("idoneo " + F.idoneita.map(nomeIdoneita).join(", "));
+  if (F.tipi.length) p.push(F.tipi.map(x => TIPI[x]).join("/"));
+  if (F.nopres) p.push("senza preselettiva");
+  return p.join(" · ");
+}
+function disegnaNotifiche(nRis) {
+  const el = $("notif");
+  if (!NOTIF || !NOTIF.bot) {
+    el.innerHTML = `🔔 <b>Notifiche</b>: collega il bot Telegram (vedi README) per ricevere i concorsi nuovi.`;
+    return;
+  }
+  let cod = codiceFiltri(), avviso = "";
+  if (cod.length > 64) { avviso = "<br>⚠️ Troppi filtri per un solo link: togli qualche titolo."; cod = ""; }
+  const fuori = F.regioni.filter(r => !REGIONI[r]);
+  if (fuori.length) avviso += `<br>⚠️ ${esc(fuori.join(", "))} non vale per le notifiche.`;
+  const extra = (F.q || Number(F.scadmin) > 0) ? "<br><i>Ricerca libera e scadenza non valgono per le notifiche.</i>" : "";
+  const att = NOTIF.filtri ? `Notifiche attuali${NOTIF.pausa ? " (in pausa)" : ""}: ${esc(descriviFiltriSalvati(NOTIF.filtri))}` : "";
+  el.innerHTML = `🔔 <b>Notifiche Telegram</b> per i concorsi <b>nuovi</b> con questi filtri:<br>${esc(descriviFiltri())} — oggi ${nRis} bandi.${extra}${avviso}
+    ${cod ? `<a class="btn" href="https://t.me/${esc(NOTIF.bot)}?start=${encodeURIComponent(cod)}" target="_blank" rel="noopener">🔔 Usa questi filtri per le notifiche</a>
+    <div class="att">Si apre Telegram: premi <b>Avvia</b>. Il bot conferma in circa un minuto.</div>` : ""}
+    ${att ? `<div class="att">${att}</div>` : ""}`;
+}
+
+// ======================= ciclo principale =======================
+function disegna() {
+  disegnaTitoli();
+  disegnaIdoneita();
+  const tutteReg = [...new Set(Object.keys(REGIONI).concat(valoriDi(b => b.regione)))];
+  const cr = {};
+  for (const b of DATI) {
+    if (!passa(b, "regione")) continue;
+    for (const r of tutteReg) if (inRegioni(b, [r])) cr[r] = (cr[r] || 0) + 1;
+  }
+  $("regioni").innerHTML = F.regioni.length
+    ? F.regioni.map(r => `<button type="button" class="chip tit" data-k="${esc(r)}" title="Rimuovi">${esc(r)} <span class="n">${cr[r] || 0}</span><span class="x">✕</span></button>`).join("")
+    : `<span class="meta">Tutte le regioni</span>`;
+  $("addreg").innerHTML = `<option value="">+ Aggiungi regione…</option>` +
+    [...new Set(Object.keys(REGIONI).concat(valoriDi(b => b.regione)))].sort((x, y) => x.localeCompare(y, "it"))
+      .filter(r => !F.regioni.includes(r))
+      .map(r => `<option value="${esc(r)}">${esc(r)} (${cr[r] || 0})</option>`).join("");
+  const cp = {};
+  for (const b of DATI) { if (!passa(b, "provincia")) continue; for (const p of provinceDi(b)) cp[p] = (cp[p] || 0) + 1; }
+  chips($("f-province"), "province", Object.keys(PROVINCE).map(p => [p, p]), cp);
+  $("senzaprov").disabled = !F.province.length;
+  chips($("f-tipi"), "tipi", Object.entries(TIPI), conta("tipi", tipo));
+  chips($("f-prove"), "prove", Object.entries(ETICHETTE.prove), conta("prove", b => graduatoria(b) ? "" : (b.analisi ? b.analisi.prove.prove : "non_rilevato")));
+  const cc = conta("contratto", b => graduatoria(b) ? "" : (b.analisi ? b.analisi.contratto.contratto : "non_rilevato"));
+  if (cc.entrambi) { cc.indeterminato = (cc.indeterminato || 0) + cc.entrambi; cc.determinato = (cc.determinato || 0) + cc.entrambi; }
+  chips($("f-contratto"), "contratto", [["indeterminato", "Indeterminato"], ["determinato", "Determinato"], ["non_rilevato", "Da verificare"]], cc);
+
+  const ris = ordina(DATI.filter(b => passa(b)));
+  const attivi = [F.regioni.length, F.province.length, F.tipi.length, F.q, F.nopres, Number(F.scadmin) > 0, F.titoli.length].filter(Boolean).length + F.prove.length + F.contratto.length;
+  $("nfiltri").textContent = attivi ? `(${attivi} attivi)` : "";
+  $("conteggio").textContent = `${ris.length} bandi trovati`;
+  const html = ris.slice(0, mostrati).map(scheda).join("");
+  $("lista").innerHTML = ris.length
+    ? html + (ris.length > mostrati ? `<button class="more" id="altri" type="button">Mostra altri ${Math.min(PASSO, ris.length - mostrati)}</button>` : "")
+    : `<div class="empty">Nessun bando con questi filtri.</div>`;
+  const altri = $("altri");
+  if (altri) altri.onclick = () => { mostrati += PASSO; disegna(); };
+  disegnaNotifiche(ris.length);
+}
+
+function salva() { mostrati = PASSO; ls.set("filtri", F); }
+
+function collega() {
+  const set = (id, campo, ev = "change") => {
+    const el = $(id);
+    if (el.type === "checkbox") el.checked = !!F[campo]; else el.value = F[campo];
+    el.addEventListener(ev, () => { F[campo] = el.type === "checkbox" ? el.checked : el.value; salva(); disegna(); });
+  };
+  set("q", "q", "input");
+  set("nopres", "nopres");
+  set("verificare", "verificare");
+  set("senzaprov", "senzaprov");
+  $("idarea").innerHTML = Object.entries(AREE_PROF).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join("");
+  $("idliv").value = "F"; $("idarea").value = "INF";
+  $("idfonte").onchange = () => { const a = $("idfonte").value === "A"; $("idcomp").disabled = a; if (a) $("idcomp").value = "L"; };
+  $("addid").onclick = () => {
+    const asmel = $("idfonte").value === "A";
+    const c = $("idliv").value + $("idarea").value + (asmel ? "LA" : $("idcomp").value);
+    const link = $("idlink").value.trim();
+    if (link && /^https?:\/\//.test(link)) F.idlink = Object.assign({}, F.idlink, { [c]: link });
+    if (!F.idoneita.includes(c)) F.idoneita = F.idoneita.concat(c);
+    $("idlink").value = "";
+    salva(); disegna();
+  };
+  $("idoneita").onclick = e => {
+    const c = e.target.closest(".chip.tit"); if (!c) return;
+    F.idoneita = F.idoneita.filter(x => x !== c.dataset.k);
+    const l = Object.assign({}, F.idlink); delete l[c.dataset.k]; F.idlink = l;
+    salva(); disegna();
+  };
+  set("ordina", "ordina");
+  set("scadmin", "scadmin");
+
+  $("elenco-titoli").innerHTML =
+    Object.entries(DIPLOMI).map(([k, v]) => `<option value="${k}">${esc(v[1])}</option>`).join("") +
+    Object.entries(CLASSI).map(([k, v]) => `<option value="${k} ${esc(v)}"></option>`).join("");
+  $("addtit").onclick = () => aggiungiTitolo($("nuovotit").value);
+  $("nuovotit").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); aggiungiTitolo($("nuovotit").value); } });
+  // scelta dall'elenco a tendina: aggiunge subito
+  $("nuovotit").addEventListener("input", e => {
+    const v = $("nuovotit").value;
+    if (e.inputType === "insertReplacementText" || e.inputType === undefined) {
+      if (cercaTitolo(v).cod && (DIPLOMI[v] || Object.keys(CLASSI).some(k => v.startsWith(k + " ")))) aggiungiTitolo(v);
+    }
+  });
+  $("addreg").onchange = () => {
+    const v = $("addreg").value;
+    if (v && !F.regioni.includes(v)) { F.regioni = F.regioni.concat(v); salva(); disegna(); }
+  };
+  $("regioni").onclick = e => {
+    const c = e.target.closest(".chip.tit"); if (!c) return;
+    F.regioni = F.regioni.filter(x => x !== c.dataset.k); salva(); disegna();
+  };
+  $("lista").addEventListener("click", e => {
+    const a = e.target.closest("a.ai"); if (!a) return;
+    const b = DATI.find(x => x.id === a.dataset.id); if (!b) return;
+    try { navigator.clipboard.writeText(promptClaude(b)); } catch {}
+    a.textContent = "🤖 Apro Claude… (richiesta copiata)";
+    setTimeout(() => { a.textContent = "🤖 Analizza con Claude"; }, 4000);
+  });
+  $("titoli").onclick = e => {
+    const c = e.target.closest(".chip.tit"); if (!c) return;
+    F.titoli = F.titoli.filter(x => x !== c.dataset.k); salva(); disegna();
+  };
+  $("rapidi").onclick = e => {
+    const c = e.target.closest(".chip.add"); if (!c) return;
+    F.titoli = F.titoli.concat(c.dataset.k); salva(); disegna();
+  };
+  $("reset").onclick = () => {
+    F = Object.assign({}, DEFAULT, { titoli: F.titoli, regioni: F.regioni, province: F.province, senzaprov: F.senzaprov, idoneita: F.idoneita, idlink: F.idlink });
+    ["q", "nopres", "verificare", "ordina", "scadmin"].forEach(id => {
+      const el = $(id); if (el.type === "checkbox") el.checked = !!F[id]; else el.value = F[id];
+    });
+    salva(); disegna();
+  };
+  if (matchMedia("(max-width: 600px)").matches && ls.get("filtri", null)) $("pannello").open = false;
+}
+
+// descrizione dei filtri salvati dal bot (stesso formato di filtri.py)
+function descriviFiltriSalvati(f) {
+  const p = [(f.regioni || []).join("/") || "Tutte le regioni"];
+  if ((f.province || []).length) p.push("prov. " + f.province.join("/") + (f.senzaprov === false ? "" : " (+ senza provincia)"));
+  if ((f.prove || []).length) p.push(f.prove.map(x => ETICHETTE.prove[x] || x).join("/"));
+  if ((f.contratto || []).length) p.push(f.contratto.map(x => ETICHETTE.contratto[x] || x).join("/"));
+  if ((f.titoli || []).length) p.push(f.titoli.map(brevetitolo).join(", ") + (f.verificare === false ? " (solo certi)" : " (anche da verificare)"));
+  if ((f.idoneita || []).length) p.push("idoneo " + f.idoneita.map(nomeIdoneita).join(", "));
+  if ((f.tipi || []).length) p.push(f.tipi.map(x => TIPI[x] || x).join("/"));
+  if (f.nopres) p.push("senza preselettiva");
+  return p.join(" · ");
+}
+
+async function avvia() {
+  collega();
+  try { NOTIF = await (await fetch("data/notifiche.json?t=" + Date.now(), { cache: "no-store" })).json(); } catch { NOTIF = null; }
+  try {
+    const r = await fetch("data/bandi.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    DATI = (d.bandi || []).map(b => Object.assign({ sedi: [], settori: [] }, b));
+    const agg = d.aggiornato ? new Date(d.aggiornato).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "?";
+    $("stato").textContent = `${d.totale} bandi aperti · aggiornato ${agg}` + (d.in_coda ? ` · ${d.in_coda} in analisi` : "");
+    disegna();
+  } catch (e) {
+    $("stato").textContent = "Dati non disponibili";
+    $("lista").innerHTML = `<div class="err">Non riesco a leggere data/bandi.json (${esc(e.message)}).<br>Avvia il workflow «Aggiorna concorsi» dalla scheda Actions del repository.</div>`;
+  }
+}
+avvia();
+</script>
+</body>
+</html>
